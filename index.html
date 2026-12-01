@@ -57,7 +57,15 @@ textarea:focus{border-color:var(--ink);outline:0}
 <script>
 /* ============ DỮ LIỆU: sửa / thêm bài tập ở đây ============ */
 const DATA = {
-// ===== NGHE CHÉP (danh sách "dictation") =====
+  dictation: [
+    "I usually wake up at six thirty every morning.",
+    "Could you tell me how to get to the train station?",
+    "She has been learning English for three years.",
+    "We are going to have dinner at a new restaurant tonight.",
+    "My brother doesn't like drinking coffee in the evening.",
+    "It was raining heavily when I left the office.",
+    "Please send me the report before Friday afternoon.",
+    "They moved to a small town near the sea last summer.",
     "I'm afraid there's a 15-minute wait.",
     "Are you ready to order?",
     "I'd like to reserve a table for two, please.",
@@ -77,8 +85,16 @@ const DATA = {
     "There's too much salt in my soup.",
     "There are not enough chairs for all of us!",
     "How many glasses will we need this evening?"
-
-// ===== TRẮC NGHIỆM (danh sách "quiz") =====
+  ],
+  quiz: [
+    {q:"She ___ to school by bike every day.", o:["go","goes","going","gone"], a:1, e:"Chủ ngữ số ít (she) ở thì hiện tại đơn → goes."},
+    {q:"I have lived here ___ 2019.", o:["for","since","during","from"], a:1, e:"since + mốc thời gian (2019); for + khoảng thời gian."},
+    {q:"If it rains tomorrow, we ___ at home.", o:["stay","stayed","will stay","would stay"], a:2, e:"Câu điều kiện loại 1: If + hiện tại đơn, will + V."},
+    {q:"He is ___ than his brother.", o:["tall","taller","tallest","more tall"], a:1, e:"So sánh hơn với tính từ ngắn: tall → taller."},
+    {q:"What does 'reliable' mean?", o:["đáng tin cậy","nguy hiểm","đắt đỏ","vội vàng"], a:0, e:"reliable = đáng tin cậy."},
+    {q:"There ___ many people at the party last night.", o:["is","are","was","were"], a:3, e:"many people (số nhiều) + quá khứ → were."},
+    {q:"I'm interested ___ learning new languages.", o:["on","at","in","for"], a:2, e:"be interested in + V-ing."},
+    {q:"She asked me where I ___.", o:["live","lived","am living","have lived"], a:1, e:"Câu gián tiếp lùi thì: live → lived."},
     {"q":"Trả lời cho: “Could I make a reservation for tomorrow evening?”","o":["The fish is excellent. I'd recommend it.","Sure. How many people is it for?"],"a":1,"e":"Khách muốn đặt bàn → nhà hàng hỏi số người."},
     {"q":"Trả lời cho: “Do you have any free tables?”","o":["I'm afraid we're fully booked this evening.","Are you ready to order?"],"a":0,"e":"fully booked = kín chỗ, trả lời trực tiếp câu hỏi về bàn trống."},
     {"q":"Trả lời cho: “Would you like to sit here, near the window?”","o":["Are there any good vegetarian dishes?","Can we sit outside on the terrace?"],"a":1,"e":"Câu hỏi về chỗ ngồi → đề nghị ngồi chỗ khác (terrace)."},
@@ -101,8 +117,14 @@ const DATA = {
     {"q":"Chọn câu đúng:","o":["I don't have many cash for a tip.","I don't have enough cash for a tip."],"a":1,"e":"cash không đếm được → enough, không dùng many."},
     {"q":"Chọn câu đúng:","o":["I've eaten too many food this evening!","I've eaten too much food this evening!"],"a":1,"e":"food không đếm được → too much."},
     {"q":"Chọn câu đúng:","o":["There's much tea for everyone.","There's enough tea for everyone."],"a":1,"e":"Câu khẳng định thường dùng enough, không dùng much đứng một mình."}
-
-// ===== DỊCH CÂU (danh sách "translate") =====
+  ],
+  translate: [
+    {vi:"Tôi thích học tiếng Anh vào buổi sáng.", en:["I like studying English in the morning.","I like to study English in the morning."]},
+    {vi:"Bạn có thể giúp tôi một chút được không?", en:["Could you help me a little?","Can you help me a bit?","Could you help me for a moment?"]},
+    {vi:"Hôm qua tôi đã đến muộn vì kẹt xe.", en:["I arrived late yesterday because of the traffic.","I was late yesterday because of traffic.","Yesterday I came late because I was stuck in traffic."]},
+    {vi:"Cô ấy đang chuẩn bị cho kỳ thi cuối kỳ.", en:["She is preparing for the final exam.","She is getting ready for the final exam."]},
+    {vi:"Chúng tôi đã sống ở thành phố này mười năm rồi.", en:["We have lived in this city for ten years.","We have been living in this city for ten years."]},
+    {vi:"Nếu ngày mai trời đẹp, chúng ta sẽ đi picnic.", en:["If the weather is nice tomorrow, we will go on a picnic.","If it is sunny tomorrow, we will have a picnic."]},
     {"vi":"Bạn đã sẵn sàng gọi món chưa?","en":["Are you ready to order?"]},
     {"vi":"Tôi muốn đặt một bàn cho hai người.","en":["I'd like to reserve a table for two, please.","I'd like to reserve a table for two.","I'd like to book a table for two, please."]},
     {"vi":"Quý bà đã đặt bàn trước chưa ạ?","en":["Have you reserved a table, madam?","Have you booked a table, madam?"]},
@@ -116,8 +138,16 @@ const DATA = {
     {"vi":"Tôi đã ăn quá nhiều bánh.","en":["I've eaten too much cake.","I have eaten too much cake."]},
     {"vi":"Ở bàn có đủ chỗ cho mọi người không?","en":["Is there enough space at the table for everyone?","Is there enough room at the table for everyone?"]},
     {"vi":"Bữa ăn này thường có giá bao nhiêu?","en":["How much does the meal usually cost?","How much does this meal usually cost?"]}
-
-// ===== FLASHCARD NÓI (danh sách "cards") =====
+  ],
+  cards: [
+    {w:"comfortable", p:"/ˈkʌmftəbəl/", m:"thoải mái", ex:"This chair is really comfortable."},
+    {w:"schedule", p:"/ˈskedʒuːl/", m:"lịch trình", ex:"I have a busy schedule this week."},
+    {w:"environment", p:"/ɪnˈvaɪrənmənt/", m:"môi trường", ex:"We should protect the environment."},
+    {w:"available", p:"/əˈveɪləbəl/", m:"có sẵn, rảnh", ex:"Are you available on Monday?"},
+    {w:"vegetable", p:"/ˈvedʒtəbəl/", m:"rau củ", ex:"She eats vegetables every day."},
+    {w:"necessary", p:"/ˈnesəseri/", m:"cần thiết", ex:"It is necessary to arrive early."},
+    {w:"experience", p:"/ɪkˈspɪəriəns/", m:"kinh nghiệm", ex:"I have a lot of experience in teaching."},
+    {w:"opportunity", p:"/ˌɒpəˈtjuːnəti/", m:"cơ hội", ex:"This is a great opportunity for you."},
     {"w":"reservation","p":"/ˌrezəˈveɪʃən/","m":"việc đặt chỗ","ex":"Could I make a reservation for tomorrow evening?"},
     {"w":"fully booked","p":"/ˈfʊli bʊkt/","m":"kín chỗ","ex":"I'm afraid we're fully booked this evening."},
     {"w":"terrace","p":"/ˈterəs/","m":"sân thượng, hiên ngoài trời","ex":"Can we sit outside on the terrace?"},
@@ -134,43 +164,6 @@ const DATA = {
     {"w":"not enough","p":"/nɒt ɪˈnʌf/","m":"không đủ","ex":"There are not enough chairs for all of us!"},
     {"w":"too much","p":"/tuː mʌtʃ/","m":"quá nhiều (không đếm được)","ex":"I've eaten too much cake."},
     {"w":"too many","p":"/tuː ˈmeni/","m":"quá nhiều (đếm được)","ex":"There are too many chairs."}
-  dictation: [
-    "I usually wake up at six thirty every morning.",
-    "Could you tell me how to get to the train station?",
-    "She has been learning English for three years.",
-    "We are going to have dinner at a new restaurant tonight.",
-    "My brother doesn't like drinking coffee in the evening.",
-    "It was raining heavily when I left the office.",
-    "Please send me the report before Friday afternoon.",
-    "They moved to a small town near the sea last summer."
-  ],
-  quiz: [
-    {q:"She ___ to school by bike every day.", o:["go","goes","going","gone"], a:1, e:"Chủ ngữ số ít (she) ở thì hiện tại đơn → goes."},
-    {q:"I have lived here ___ 2019.", o:["for","since","during","from"], a:1, e:"since + mốc thời gian (2019); for + khoảng thời gian."},
-    {q:"If it rains tomorrow, we ___ at home.", o:["stay","stayed","will stay","would stay"], a:2, e:"Câu điều kiện loại 1: If + hiện tại đơn, will + V."},
-    {q:"He is ___ than his brother.", o:["tall","taller","tallest","more tall"], a:1, e:"So sánh hơn với tính từ ngắn: tall → taller."},
-    {q:"What does 'reliable' mean?", o:["đáng tin cậy","nguy hiểm","đắt đỏ","vội vàng"], a:0, e:"reliable = đáng tin cậy."},
-    {q:"There ___ many people at the party last night.", o:["is","are","was","were"], a:3, e:"many people (số nhiều) + quá khứ → were."},
-    {q:"I'm interested ___ learning new languages.", o:["on","at","in","for"], a:2, e:"be interested in + V-ing."},
-    {q:"She asked me where I ___.", o:["live","lived","am living","have lived"], a:1, e:"Câu gián tiếp lùi thì: live → lived."}
-  ],
-  translate: [
-    {vi:"Tôi thích học tiếng Anh vào buổi sáng.", en:["I like studying English in the morning.","I like to study English in the morning."]},
-    {vi:"Bạn có thể giúp tôi một chút được không?", en:["Could you help me a little?","Can you help me a bit?","Could you help me for a moment?"]},
-    {vi:"Hôm qua tôi đã đến muộn vì kẹt xe.", en:["I arrived late yesterday because of the traffic.","I was late yesterday because of traffic.","Yesterday I came late because I was stuck in traffic."]},
-    {vi:"Cô ấy đang chuẩn bị cho kỳ thi cuối kỳ.", en:["She is preparing for the final exam.","She is getting ready for the final exam."]},
-    {vi:"Chúng tôi đã sống ở thành phố này mười năm rồi.", en:["We have lived in this city for ten years.","We have been living in this city for ten years."]},
-    {vi:"Nếu ngày mai trời đẹp, chúng ta sẽ đi picnic.", en:["If the weather is nice tomorrow, we will go on a picnic.","If it is sunny tomorrow, we will have a picnic."]}
-  ],
-  cards: [
-    {w:"comfortable", p:"/ˈkʌmftəbəl/", m:"thoải mái", ex:"This chair is really comfortable."},
-    {w:"schedule", p:"/ˈskedʒuːl/", m:"lịch trình", ex:"I have a busy schedule this week."},
-    {w:"environment", p:"/ɪnˈvaɪrənmənt/", m:"môi trường", ex:"We should protect the environment."},
-    {w:"available", p:"/əˈveɪləbəl/", m:"có sẵn, rảnh", ex:"Are you available on Monday?"},
-    {w:"vegetable", p:"/ˈvedʒtəbəl/", m:"rau củ", ex:"She eats vegetables every day."},
-    {w:"necessary", p:"/ˈnesəseri/", m:"cần thiết", ex:"It is necessary to arrive early."},
-    {w:"experience", p:"/ɪkˈspɪəriəns/", m:"kinh nghiệm", ex:"I have a lot of experience in teaching."},
-    {w:"opportunity", p:"/ˌɒpəˈtjuːnəti/", m:"cơ hội", ex:"This is a great opportunity for you."}
   ]
 };
 
