@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luyện tiếng Anh mỗi ngày</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2b4a;--paper:#f4f6fa;--card:#fff;--line:#d9dfeb;--hi:#ffd84d;--ok:#1a8f5a;--okbg:#dff5ea;--bad:#c63b3b;--badbg:#fbe3e3;--mute:#5d6a85}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:20px 16px 0}
+.wrap{max-width:760px;margin:0 auto}
+h1{margin:0 0 4px;font-size:1.5rem;font-weight:800}
+h1 span{background:var(--hi);color:var(--ink);padding:0 8px;border-radius:4px}
+header p{margin:0 0 14px;color:#b9c4dd;font-size:.9rem}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:1;min-width:max-content;border:0;background:transparent;color:#b9c4dd;font:inherit;font-weight:500;padding:10px 14px;border-radius:8px 8px 0 0;cursor:pointer}
+nav button[aria-selected=true]{background:var(--paper);color:var(--ink);font-weight:700}
+main{padding:20px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:.88rem;margin-bottom:12px}
+.prompt{font-size:1.2rem;font-weight:700;margin:0 0 16px}
+button.b{font:inherit;font-weight:500;border:1.5px solid var(--ink);background:#fff;color:var(--ink);padding:8px 16px;border-radius:8px;cursor:pointer}
+button.b:hover{background:var(--paper)}
+button.p{background:var(--ink);color:#fff}button.p:hover{background:#2b3d66}
+button.b:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+textarea{width:100%;font:inherit;padding:12px;border:1.5px solid var(--line);border-radius:8px;min-height:90px;resize:vertical;color:var(--ink)}
+textarea:focus{border-color:var(--ink);outline:0}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}
+.opt.right{background:var(--okbg);border-color:var(--ok)}
+.opt.wrong{background:var(--badbg);border-color:var(--bad)}
+.res{margin-top:14px;padding:14px;border-radius:8px;background:var(--paper)}
+.res.ok{background:var(--okbg)}.res.bad{background:var(--badbg)}
+.w-ok{background:var(--okbg);color:var(--ok);padding:0 3px;border-radius:3px}
+.w-x{background:var(--badbg);color:var(--bad);text-decoration:line-through;padding:0 3px;border-radius:3px}
+.w-miss{background:var(--hi);padding:0 3px;border-radius:3px}
+.flash{text-align:center;cursor:pointer;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.flash .big{font-size:2.4rem;font-weight:800;margin:0}
+.flash .ipa{color:var(--mute);margin:4px 0 12px}
+.hint{color:var(--mute);font-size:.88rem}
+.note{font-size:.85rem;color:var(--mute);margin-top:20px}
+@media(prefers-reduced-motion:no-preference){.res{animation:in .2s}@keyframes in{from{opacity:0}to{opacity:1}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Luyện <span>tiếng Anh</span></h1>
+<p>Mỗi ngày 10 phút: nghe, chọn, dịch, nói.</p>
+<nav role="tablist" id="tabs"></nav>
+</div></header>
+<main><div class="wrap" id="view"></div></main>
+
+<script>
+/* ============ DỮ LIỆU: sửa / thêm bài tập ở đây ============ */
+const DATA = {
+  dictation: [
+    "I usually wake up at six thirty every morning.",
+    "Could you tell me how to get to the train station?",
+    "She has been learning English for three years.",
+    "We are going to have dinner at a new restaurant tonight.",
+    "My brother doesn't like drinking coffee in the evening.",
+    "It was raining heavily when I left the office.",
+    "Please send me the report before Friday afternoon.",
+    "They moved to a small town near the sea last summer."
+  ],
+  quiz: [
+    {q:"She ___ to school by bike every day.", o:["go","goes","going","gone"], a:1, e:"Chủ ngữ số ít (she) ở thì hiện tại đơn → goes."},
+    {q:"I have lived here ___ 2019.", o:["for","since","during","from"], a:1, e:"since + mốc thời gian (2019); for + khoảng thời gian."},
+    {q:"If it rains tomorrow, we ___ at home.", o:["stay","stayed","will stay","would stay"], a:2, e:"Câu điều kiện loại 1: If + hiện tại đơn, will + V."},
+    {q:"He is ___ than his brother.", o:["tall","taller","tallest","more tall"], a:1, e:"So sánh hơn với tính từ ngắn: tall → taller."},
+    {q:"What does 'reliable' mean?", o:["đáng tin cậy","nguy hiểm","đắt đỏ","vội vàng"], a:0, e:"reliable = đáng tin cậy."},
+    {q:"There ___ many people at the party last night.", o:["is","are","was","were"], a:3, e:"many people (số nhiều) + quá khứ → were."},
+    {q:"I'm interested ___ learning new languages.", o:["on","at","in","for"], a:2, e:"be interested in + V-ing."},
+    {q:"She asked me where I ___.", o:["live","lived","am living","have lived"], a:1, e:"Câu gián tiếp lùi thì: live → lived."}
+  ],
+  translate: [
+    {vi:"Tôi thích học tiếng Anh vào buổi sáng.", en:["I like studying English in the morning.","I like to study English in the morning."]},
+    {vi:"Bạn có thể giúp tôi một chút được không?", en:["Could you help me a little?","Can you help me a bit?","Could you help me for a moment?"]},
+    {vi:"Hôm qua tôi đã đến muộn vì kẹt xe.", en:["I arrived late yesterday because of the traffic.","I was late yesterday because of traffic.","Yesterday I came late because I was stuck in traffic."]},
+    {vi:"Cô ấy đang chuẩn bị cho kỳ thi cuối kỳ.", en:["She is preparing for the final exam.","She is getting ready for the final exam."]},
+    {vi:"Chúng tôi đã sống ở thành phố này mười năm rồi.", en:["We have lived in this city for ten years.","We have been living in this city for ten years."]},
+    {vi:"Nếu ngày mai trời đẹp, chúng ta sẽ đi picnic.", en:["If the weather is nice tomorrow, we will go on a picnic.","If it is sunny tomorrow, we will have a picnic."]}
+  ],
+  cards: [
+    {w:"comfortable", p:"/ˈkʌmftəbəl/", m:"thoải mái", ex:"This chair is really comfortable."},
+    {w:"schedule", p:"/ˈskedʒuːl/", m:"lịch trình", ex:"I have a busy schedule this week."},
+    {w:"environment", p:"/ɪnˈvaɪrənmənt/", m:"môi trường", ex:"We should protect the environment."},
+    {w:"available", p:"/əˈveɪləbəl/", m:"có sẵn, rảnh", ex:"Are you available on Monday?"},
+    {w:"vegetable", p:"/ˈvedʒtəbəl/", m:"rau củ", ex:"She eats vegetables every day."},
+    {w:"necessary", p:"/ˈnesəseri/", m:"cần thiết", ex:"It is necessary to arrive early."},
+    {w:"experience", p:"/ɪkˈspɪəriəns/", m:"kinh nghiệm", ex:"I have a lot of experience in teaching."},
+    {w:"opportunity", p:"/ˌɒpəˈtjuːnəti/", m:"cơ hội", ex:"This is a great opportunity for you."}
+  ]
+};
+
+/* ============ TIỆN ÍCH ============ */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const words = s => s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9'\s]/g,' ').split(/\s+/).filter(Boolean);
+const shuffle = a => { a = [...a]; for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+// Lưu tiến độ trên trình duyệt (localStorage)
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem('eng-progress')) || {}; } catch(e){ return {}; } },
+  add(mode, pct){ try { const d=this.get(); const m=d[mode]||{n:0,sum:0}; m.n++; m.sum+=pct; d[mode]=m; localStorage.setItem('eng-progress', JSON.stringify(d)); } catch(e){} },
+  line(mode){ const m=this.get()[mode]; return m ? `Đã làm ${m.n} lượt · điểm TB ${Math.round(m.sum/m.n)}%` : 'Chưa có lượt nào'; }
+};
+
+// So sánh theo từ (LCS) → trả về tập từ khớp
+function lcs(a, b){
+  const t = Array.from({length:a.length+1}, () => Array(b.length+1).fill(0));
+  for (let i=1;i<=a.length;i++) for (let j=1;j<=b.length;j++)
+    t[i][j] = a[i-1]===b[j-1] ? t[i-1][j-1]+1 : Math.max(t[i-1][j], t[i][j-1]);
+  const refHit = new Set(), ansHit = new Set(); let i=a.length, j=b.length;
+  while (i>0 && j>0){
+    if (a[i-1]===b[j-1]){ refHit.add(i-1); ansHit.add(j-1); i--; j--; }
+    else if (t[i-1][j] >= t[i][j-1]) i--; else j--;
+  }
+  return {len:t[a.length][b.length], refHit, ansHit};
+}
+
+// Giọng đọc (Text-to-Speech) và nhận diện giọng nói của trình duyệt
+function speak(text, rate=1){
+  if (!('speechSynthesis' in window)) return alert('Trình duyệt này chưa hỗ trợ phát giọng đọc.');
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate;
+  const v = speechSynthesis.getVoices().find(v => v.lang === 'en-US') || speechSynthesis.getVoices().find(v => v.lang.startsWith('en'));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+/* ============ CÁC TAB ============ */
+const view = $('#view');
+const modes = {
+  dictation: {label:'Nghe chép', render: dictation},
+  quiz:      {label:'Trắc nghiệm', render: quiz},
+  translate: {label:'Dịch câu', render: translate},
+  speaking:  {label:'Flashcard nói', render: speaking}
+};
+const tabs = $('#tabs');
+Object.entries(modes).forEach(([k,m]) => {
+  const b = document.createElement('button');
+  b.textContent = m.label; b.role = 'tab'; b.dataset.k = k;
+  b.onclick = () => show(k);
+  tabs.append(b);
+});
+function show(k){
+  speechSynthesis && speechSynthesis.cancel();
+  tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.k===k));
+  location.hash = k;
+  modes[k].render();
+}
+
+/* ---------- 1. Nghe chép chính tả ---------- */
+function dictation(){
+  const list = shuffle(DATA.dictation); let i = 0;
+  const draw = () => {
+    view.innerHTML = `<div class="card">
+      <div class="meta"><span>Câu ${i+1}/${list.length}</span><span>${store.line('dictation')}</span></div>
+      <p class="prompt">Nghe và gõ lại chính xác câu bạn nghe được</p>
+      <div class="row"><button class="b p" id="play">Nghe</button><button class="b" id="slow">Nghe chậm</button></div>
+      <textarea id="ans" aria-label="Câu bạn nghe được" placeholder="Gõ câu tiếng Anh ở đây..." autocomplete="off" spellcheck="false"></textarea>
+      <div class="row"><button class="b p" id="check">Kiểm tra</button><button class="b" id="next">Câu tiếp</button></div>
+      <div id="out"></div></div>`;
+    $('#play').onclick = () => speak(list[i], 1);
+    $('#slow').onclick = () => speak(list[i], .65);
+    $('#check').onclick = () => {
+      const ref = words(list[i]), ans = words($('#ans').value);
+      if (!ans.length) return $('#out').innerHTML = '<div class="res bad">Bạn chưa gõ gì. Hãy bấm Nghe rồi gõ lại câu.</div>';
+      const r = lcs(ref, ans), pct = Math.round(r.len / Math.max(ref.length, ans.length) * 100);
+      const mine = ans.map((w,k) => `<span class="${r.ansHit.has(k)?'w-ok':'w-x'}">${esc(w)}</span>`).join(' ');
+      const miss = ref.filter((_,k) => !r.refHit.has(k)).map(w => `<span class="w-miss">${esc(w)}</span>`).join(' ');
+      store.add('dictation', pct);
+      $('#out').innerHTML = `<div class="res ${pct>=90?'ok':'bad'}"><b>${pct}%</b> chính xác<br>
+        Bài của bạn: ${mine}<br>${miss ? 'Từ còn thiếu: '+miss+'<br>' : ''}
+        Đáp án: <b>${esc(list[i])}</b></div>`;
+    };
+    $('#next').onclick = () => { i = (i+1) % list.length; draw(); };
+  };
+  draw();
+}
+
+/* ---------- 2. Trắc nghiệm ---------- */
+function quiz(){
+  const list = shuffle(DATA.quiz); let i = 0, score = 0;
+  const draw = () => {
+    if (i >= list.length){
+      const pct = Math.round(score/list.length*100); store.add('quiz', pct);
+      view.innerHTML = `<div class="card"><p class="prompt">Hoàn thành: ${score}/${list.length} câu đúng (${pct}%)</p>
+        <button class="b p" id="again">Làm lại</button></div>`;
+      return $('#again').onclick = quiz;
+    }
+    const q = list[i];
+    view.innerHTML = `<div class="card">
+      <div class="meta"><span>Câu ${i+1}/${list.length}</span><span>Đúng: ${score}</span></div>
+      <p class="prompt">${esc(q.q)}</p><div id="opts"></div><div id="out"></div></div>`;
+    q.o.forEach((t, k) => {
+      const b = document.createElement('button'); b.className = 'b opt'; b.textContent = t;
+      b.onclick = () => {
+        const ok = k === q.a; if (ok) score++;
+        document.querySelectorAll('.opt').forEach((x, n) => { x.disabled = true; if (n===q.a) x.classList.add('right'); });
+        if (!ok) b.classList.add('wrong');
+        $('#out').innerHTML = `<div class="res ${ok?'ok':'bad'}">${ok?'Chính xác!':'Chưa đúng.'} ${esc(q.e)}</div>
+          <div class="row"><button class="b p" id="n">${i+1===list.length?'Xem kết quả':'Câu tiếp'}</button></div>`;
+        $('#n').onclick = () => { i++; draw(); };
+      };
+      $('#opts').append(b);
+    });
+  };
+  draw();
+}
+
+/* ---------- 3. Luyện dịch câu ---------- */
+function translate(){
+  const list = shuffle(DATA.translate); let i = 0;
+  const draw = () => {
+    const q = list[i];
+    view.innerHTML = `<div class="card">
+      <div class="meta"><span>Câu ${i+1}/${list.length}</span><span>${store.line('translate')}</span></div>
+      <p class="prompt">${esc(q.vi)}</p>
+      <textarea id="ans" aria-label="Bản dịch tiếng Anh" placeholder="Dịch sang tiếng Anh..." spellcheck="false"></textarea>
+      <div class="row"><button class="b p" id="check">Kiểm tra</button><button class="b" id="next">Câu tiếp</button></div>
+      <div id="out"></div></div>`;
+    $('#check').onclick = () => {
+      const ans = words($('#ans').value);
+      if (!ans.length) return $('#out').innerHTML = '<div class="res bad">Hãy gõ bản dịch của bạn trước.</div>';
+      let best = 0;
+      q.en.forEach(e => { const r = words(e); best = Math.max(best, 2*lcs(r, ans).len / (r.length + ans.length)); });
+      const pct = Math.round(best*100); store.add('translate', pct);
+      const msg = pct>=90 ? 'Rất tốt!' : pct>=65 ? 'Gần đúng, hãy so với đáp án mẫu.' : 'Chưa khớp, hãy xem đáp án mẫu.';
+      $('#out').innerHTML = `<div class="res ${pct>=90?'ok':pct>=65?'':'bad'}"><b>${pct}%</b> giống đáp án mẫu. ${msg}<br>
+        Đáp án mẫu:<br>${q.en.map(e => '• '+esc(e)).join('<br>')}
+        <div class="hint">Cách dịch khác vẫn có thể đúng, điểm chỉ dựa trên độ giống đáp án mẫu.</div></div>`;
+    };
+    $('#next').onclick = () => { i = (i+1) % list.length; draw(); };
+  };
+  draw();
+}
+
+/* ---------- 4. Speaking flashcards ---------- */
+function speaking(){
+  const list = shuffle(DATA.cards); let i = 0, flipped = false;
+  const draw = () => {
+    const c = list[i];
+    view.innerHTML = `<div class="card">
+      <div class="meta"><span>Thẻ ${i+1}/${list.length}</span><span>${store.line('speaking')}</span></div>
+      <div class="flash" id="card" tabindex="0" role="button" aria-label="Lật thẻ">
+        <p class="big">${esc(c.w)}</p><p class="ipa">${esc(c.p)}</p>
+        ${flipped ? `<p><b>${esc(c.m)}</b></p><p>“${esc(c.ex)}”</p>` : '<p class="hint">Bấm vào thẻ để xem nghĩa</p>'}
+      </div>
+      <div class="row"><button class="b" id="hear">Nghe từ</button>
+        <button class="b p" id="micW">Nói từ</button><button class="b p" id="micS">Nói câu ví dụ</button></div>
+      <div id="out"></div>
+      <div class="row"><button class="b" id="prev">Thẻ trước</button><button class="b" id="next">Thẻ tiếp</button></div>
+      ${SR ? '' : '<p class="hint">Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome hoặc Edge để luyện nói.</p>'}
+    </div>`;
+    const flip = () => { flipped = !flipped; draw(); };
+    $('#card').onclick = flip; $('#card').onkeydown = e => { if (e.key==='Enter'||e.key===' ') { e.preventDefault(); flip(); } };
+    $('#hear').onclick = () => speak(c.w, .8);
+    $('#micW').onclick = () => listen(c.w);
+    $('#micS').onclick = () => listen(c.ex);
+    $('#prev').onclick = () => { i = (i-1+list.length) % list.length; flipped = false; draw(); };
+    $('#next').onclick = () => { i = (i+1) % list.length; flipped = false; draw(); };
+  };
+  const listen = target => {
+    const out = $('#out');
+    if (!SR) return out.innerHTML = '<div class="res bad">Trình duyệt chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome hoặc Edge.</div>';
+    const rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 3;
+    out.innerHTML = '<div class="res">Đang nghe... hãy nói rõ ràng: <b>' + esc(target) + '</b></div>';
+    rec.onresult = e => {
+      const heard = words(e.results[0][0].transcript), ref = words(target);
+      const r = lcs(ref, heard), pct = Math.round(r.len / ref.length * 100); store.add('speaking', pct);
+      const mark = ref.map((w,k) => `<span class="${r.refHit.has(k)?'w-ok':'w-miss'}">${esc(w)}</span>`).join(' ');
+      out.innerHTML = `<div class="res ${pct>=90?'ok':'bad'}"><b>${pct}%</b> khớp<br>Máy nghe được: “${esc(heard.join(' '))}”<br>Từ cần nói: ${mark}
+        <div class="hint">Từ tô vàng là từ máy chưa nhận ra. Hãy bấm “Nghe từ” rồi thử lại.</div></div>`;
+    };
+    rec.onerror = e => out.innerHTML = '<div class="res bad">' + (e.error==='not-allowed' ? 'Bạn cần cho phép trình duyệt dùng micro.' : e.error==='no-speech' ? 'Không nghe thấy giọng nói, hãy thử lại.' : 'Không nhận diện được ('+esc(e.error)+').') + '</div>';
+    try { rec.start(); } catch(e) {}
+  };
+  draw();
+}
+
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+show(modes[location.hash.slice(1)] ? location.hash.slice(1) : 'dictation');
+</script>
+</body>
+</html>
